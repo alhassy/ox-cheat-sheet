@@ -189,20 +189,25 @@ Returns the PDF's name.  `org-special-block-extras-mode' is on meanwhile."
 ;; Links to cheat sheets, for any Org file.
 
 (defcustom org-cheat-sheet-links
-  (append '(("Java"     "https://alhassy.com/java-cheat-sheet.pdf"     "coffeescript")
-            ("Goju-Ryu" "https://alhassy.com/goju-ryu-cheat-sheet.pdf" "readthedocs")
-            ("Rust"     "https://alhassy.com/RustCheatSheet/"          "rust")
-            ("Vue"      "https://alhassy.com/vue-cheat-sheet"          "vuedotjs"))
+  (append (mapcar (pcase-lambda (`(,name ,logo))
+                    (let ((page (format "https://alhassy.com/%s-cheat-sheet" (downcase (string-replace " " "-" name)))))
+                      (list name (concat page ".pdf") logo page)))
+                  '(("Java" "coffeescript") ("Elisp" "gnuemacs") ("Goju-Ryu" "readthedocs")
+                    ("Prophet Muhammad") ("Imam Ali") ("Imam Hassan") ("Imam Jaafar")))
+          '(("Rust" "https://alhassy.com/RustCheatSheet/"  "rust")
+            ("Vue"  "https://alhassy.com/vue-cheat-sheet"  "vuedotjs"))
           (mapcar (pcase-lambda (`(,name ,logo ,repo)) (list name (format "https://alhassy.com/%sCheatSheet/CheatSheet.pdf" (or repo name)) logo))
                   '(("Agda" "haskell") ("AngularJS" "angularjs") ("C" "c") ("Category Theory" "gimp" "Cats") ("Clojure" "clojure")
-                    ("Coq" "pastebin") ("Elisp" "gnuemacs") ("F#" "fsharp" "FSharp") ("Haskell" "haskell")
+                    ("Coq" "pastebin") ("F#" "fsharp" "FSharp") ("Haskell" "haskell")
                     ("JavaScript" "javascript") ("OCaml" "ocaml") ("Oz" "pastebin") ("Prolog" "pastebin")
                     ("Python" "python") ("Ruby" "ruby"))))
-  "The cheat sheets that `cheat-sheet:NAME' leads to, each (NAME URL LOGO), LOGO being optional and of https://simpleicons.org.
+  "The cheat sheets that `cheat-sheet:NAME' leads to, each (NAME URL LOGO PAGE).
+LOGO is of https://simpleicons.org, and PAGE is the sheet as a web page when URL is its PDF; both are optional.
 To add yours, or to have another in place of one of ours, as the first of a NAME wins:
 
   (add-to-list \='org-cheat-sheet-links \='(\"Vim\" \"https://vim.rtorr.com\" \"vim\"))"
-  :type '(repeat (list (string :tag "Name") (string :tag "URL") (choice (const :tag "No logo" nil) (string :tag "Logo"))))
+  :type '(repeat (list (string :tag "Name") (string :tag "URL") (choice (const :tag "No logo" nil) (string :tag "Logo"))
+                       (choice (const :tag "No web page" nil) (string :tag "Web page"))))
   :group 'org-export)
 
 (defun org-cheat-sheet--find (name)
@@ -217,20 +222,31 @@ To add yours, or to have another in place of one of ours, as the first of a NAME
       (user-error "cheat-sheet:%s is no cheat sheet we know; add it to `org-cheat-sheet-links', which has %s"
                   name (string-join (sort (mapcar #'car org-cheat-sheet-links) #'string<) ", "))))
 
+(defun org-cheat-sheet--tip (title url page)
+  "Returns the HTML shown upon hovering over a link to the cheat sheet TITLE, at URL, which is also the web page PAGE, if any."
+  (format "<b>%s cheat sheet</b><br>Click to see %s" (org-html-encode-plain-text title)
+          (cond ((not (string-suffix-p ".pdf" url)) "it as a web page.")
+                (page (format "a terse, two-column, colourful PDF; or <a href=\"%s\">see it as HTML</a>." page))
+                (t "a terse, two-column, colourful PDF."))))
+
 (org-deflink cheat-sheet (name &optional description backend)
-  "Links to the cheat sheet NAME, of `org-cheat-sheet-links': by its DESCRIPTION, if any; else as a badge, or as words in LaTeX."
+  "Links to the cheat sheet NAME, of `org-cheat-sheet-links': by its DESCRIPTION, if any; else as a badge, or as words in LaTeX.
+On a web page, hovering over it says what a click shows, and links to the sheet as a web page, if it's one too."
   :face (if (org-cheat-sheet--find name) '(:foreground "forest green" :weight bold) 'org-warning)
   :manual "https://github.com/alhassy/ox-cheat-sheet#links-to-cheat-sheets"
   :help-echo (pcase (org-cheat-sheet--find name)
                (`(,title ,url . ,_) (format "%s cheat sheet: %s" title url))
                (_ (format "There's no “%s” in `org-cheat-sheet-links'" name)))
   :follow (browse-url (nth 1 (org-cheat-sheet--get name)))
-  :export (pcase-let ((`(,title ,url ,logo) (org-cheat-sheet--get name)))
+  :export (pcase-let ((`(,title ,url ,logo ,page) (org-cheat-sheet--get name)))
             (cond ((eq backend 'latex)
                    (format "\\href{%s}{%s}" (replace-regexp-in-string "[%#]" "\\\\\\&" url)
                            (or description (org-latex-plain-text (concat title " cheat sheet") nil))))
-                  (description (format "<a href=\"%s\">%s</a>" url description))
-                  (t (org--badge-link (format "%s|Cheat Sheet|success|%s|%s" title url (or logo "")) nil 'html)))))
+                  (t (let ((link (if description (format "<a href=\"%s\">%s</a>" url description)
+                                   (org--badge-link (format "%s|Cheat Sheet|success|%s|%s" title url (or logo "")) nil 'html))))
+                       ;; Markdown, as on GitHub, has no tooltips: it'd show ours as prose.
+                       (if (and org-export-current-backend (org-export-derived-backend-p org-export-current-backend 'md)) link
+                         (org--tooltip-abbr link (org-cheat-sheet--tip title url page))))))))
 
 (defun org-cheat-sheet--complete (&optional _)
   "Returns a cheat-sheet: link whose name we're asked for; it's what \\[org-insert-link] offers."

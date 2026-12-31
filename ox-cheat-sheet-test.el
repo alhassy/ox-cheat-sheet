@@ -6,6 +6,7 @@
 
 (require 'ert)
 (require 'ox-cheat-sheet)
+(require 'ox-md)
 
 (defun cs--tex (&rest lines)
   "Returns the LaTeX that Org LINES export to."
@@ -171,12 +172,17 @@
 (ert-deftest cs-links-lead-to-their-sheets ()
   "Checks that cheat-sheet:NAME, however NAME is spelled, is a badge in HTML, and words in LaTeX; and that we may add to them."
   (cl-flet ((html (org) (org-export-string-as org 'html t)) (latex (org) (org-export-string-as org 'latex t)))
-    (dolist (it '("cheat-sheet:Java" "cheat-sheet:java" "[[cheat-sheet:Java]]"))
+    (dolist (it '("cheat-sheet:Java" "cheat-sheet:java" "cheat-sheet:JAVA" "[[cheat-sheet:Java]]"))
       (should (string-match-p "<a href=\"https://alhassy.com/java-cheat-sheet.pdf\"[^>]*><img [^>]*img.shields.io/badge/Java-Cheat%20Sheet-success" (html it)))
       (should (string-search "\\href{https://alhassy.com/java-cheat-sheet.pdf}{Java cheat sheet}" (latex it))))
     (should (string-search "<i>words</i></a>" (html "[[cheat-sheet:goju_ryu][/words/]]")))
     (should (string-search "{F\\# cheat sheet}" (latex "See [[cheat-sheet:F#]].")))
     (should (string-search "CatsCheatSheet" (html "[[cheat-sheet:Category Theory]]")))
+    ;; Hovering offers the web page of a sheet that has one.
+    (should (string-search "colourful PDF; or <a href=\"https://alhassy.com/elisp-cheat-sheet\">see it as HTML</a>.</template>" (html "cheat-sheet:elisp")))
+    (should (string-search "colourful PDF.</template>" (html "[[cheat-sheet:Agda][notes]]")))
+    (should (string-search "Click to see it as a web page.</template>" (html "cheat-sheet:Vue")))
+    (should-not (string-search "template" (org-export-string-as "cheat-sheet:Java" 'md t))) ; GitHub would show it as prose.
     (let ((org-cheat-sheet-links (cons '("Vim" "https://vim.rtorr.com") org-cheat-sheet-links)))
       (should (string-search "href=\"https://vim.rtorr.com\"" (html "cheat-sheet:vim"))))
     (should (string-search "which has Agda, AngularJS, "

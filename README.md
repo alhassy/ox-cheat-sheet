@@ -195,7 +195,7 @@ To add your own, or to have another in place of one of mine:
 (add-to-list 'org-cheat-sheet-links '("Vim" "https://vim.rtorr.com" "vim"))
 ```
 
-That's a name, an address, and, optionally, a logo from [Simple Icons](https://simpleicons.org).
+That's a name, an address, and, optionally, a logo from [Simple Icons](https://simpleicons.org). If the address is a PDF, we may follow the logo by the address of the same sheet as a web page; then, on a web page, hovering over the badge offers both, and otherwise only the former.
 
 
 ## My cheat sheets
