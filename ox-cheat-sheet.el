@@ -192,7 +192,7 @@ Returns the PDF's name.  `org-special-block-extras-mode' is on meanwhile."
   (append '(("Java"     "https://alhassy.com/java-cheat-sheet.pdf"     "coffeescript")
             ("Goju-Ryu" "https://alhassy.com/goju-ryu-cheat-sheet.pdf" "readthedocs")
             ("Rust"     "https://alhassy.com/RustCheatSheet/"          "rust")
-            ("Vue"      "https://alhassy.com/VueCheatSheet/"           "vuedotjs"))
+            ("Vue"      "https://alhassy.com/vue-cheat-sheet"          "vuedotjs"))
           (mapcar (pcase-lambda (`(,name ,logo ,repo)) (list name (format "https://alhassy.com/%sCheatSheet/CheatSheet.pdf" (or repo name)) logo))
                   '(("Agda" "haskell") ("AngularJS" "angularjs") ("C" "c") ("Category Theory" "gimp" "Cats") ("Clojure" "clojure")
                     ("Coq" "pastebin") ("Elisp" "gnuemacs") ("F#" "fsharp" "FSharp") ("Haskell" "haskell")
