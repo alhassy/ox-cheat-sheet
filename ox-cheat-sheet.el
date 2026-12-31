@@ -41,6 +41,8 @@
 ;; + A heading tagged :web: is for the web alone, and so is omitted.  Conversely, one tagged :pdf: is for the PDF alone,
 ;;   provided the file has `#+exclude_tags: noexport pdf', which tells the other exporters to omit it.
 ;;
+;; Moreover, in any Org file, `cheat-sheet:Java' is a badge that leads to that cheat sheet; add yours to `org-cheat-sheet-links'.
+;;
 ;; Usage: M-x org-cheat-sheet-export-to-pdf, or C-c C-e K K; or K O, to also open it.
 
 ;;; Code:
@@ -183,6 +185,57 @@ Returns the PDF's name.  `org-special-block-extras-mode' is on meanwhile."
         (org-export-to-file 'cheat-sheet (org-export-output-file-name ".tex" subtreep)
           async subtreep visible-only body-only ext-plist #'org-latex-compile)
       (when off? (org-special-block-extras-mode -1)))))
+
+;; Links to cheat sheets, for any Org file.
+
+(defcustom org-cheat-sheet-links
+  (append '(("Java"     "https://alhassy.com/java-cheat-sheet.pdf"     "coffeescript")
+            ("Goju-Ryu" "https://alhassy.com/goju-ryu-cheat-sheet.pdf" "readthedocs")
+            ("Rust"     "https://alhassy.com/RustCheatSheet/"          "rust")
+            ("Vue"      "https://alhassy.com/VueCheatSheet/"           "vuedotjs"))
+          (mapcar (pcase-lambda (`(,name ,logo ,repo)) (list name (format "https://alhassy.com/%sCheatSheet/CheatSheet.pdf" (or repo name)) logo))
+                  '(("Agda" "haskell") ("AngularJS" "angularjs") ("C" "c") ("Category Theory" "gimp" "Cats") ("Clojure" "clojure")
+                    ("Coq" "pastebin") ("Elisp" "gnuemacs") ("F#" "fsharp" "FSharp") ("Haskell" "haskell")
+                    ("JavaScript" "javascript") ("OCaml" "ocaml") ("Oz" "pastebin") ("Prolog" "pastebin")
+                    ("Python" "python") ("Ruby" "ruby"))))
+  "The cheat sheets that `cheat-sheet:NAME' leads to, each (NAME URL LOGO), LOGO being optional and of https://simpleicons.org.
+To add yours, or to have another in place of one of ours, as the first of a NAME wins:
+
+  (add-to-list \='org-cheat-sheet-links \='(\"Vim\" \"https://vim.rtorr.com\" \"vim\"))"
+  :type '(repeat (list (string :tag "Name") (string :tag "URL") (choice (const :tag "No logo" nil) (string :tag "Logo"))))
+  :group 'org-export)
+
+(defun org-cheat-sheet--find (name)
+  "Returns the entry of `org-cheat-sheet-links' for NAME, regardless of case, spaces, hyphens, and underscores; else nil.
+  (org-cheat-sheet--find \"goju_ryu\")  ⇒  (\"Goju-Ryu\" \"https://alhassy.com/goju-ryu-cheat-sheet.pdf\" \"readthedocs\")"
+  (cl-flet ((plain (it) (downcase (replace-regexp-in-string "[-_ ]" "" it))))
+    (cl-find (plain name) org-cheat-sheet-links :key (lambda (it) (plain (car it))) :test #'equal)))
+
+(defun org-cheat-sheet--get (name)
+  "Returns the entry of `org-cheat-sheet-links' for NAME, else it's an error, listing those there are."
+  (or (org-cheat-sheet--find name)
+      (user-error "cheat-sheet:%s is no cheat sheet we know; add it to `org-cheat-sheet-links', which has %s"
+                  name (string-join (sort (mapcar #'car org-cheat-sheet-links) #'string<) ", "))))
+
+(org-deflink cheat-sheet (name &optional description backend)
+  "Links to the cheat sheet NAME, of `org-cheat-sheet-links': by its DESCRIPTION, if any; else as a badge, or as words in LaTeX."
+  :face (if (org-cheat-sheet--find name) '(:foreground "forest green" :weight bold) 'org-warning)
+  :manual "https://github.com/alhassy/ox-cheat-sheet#links-to-cheat-sheets"
+  :help-echo (pcase (org-cheat-sheet--find name)
+               (`(,title ,url . ,_) (format "%s cheat sheet: %s" title url))
+               (_ (format "There's no “%s” in `org-cheat-sheet-links'" name)))
+  :follow (browse-url (nth 1 (org-cheat-sheet--get name)))
+  :export (pcase-let ((`(,title ,url ,logo) (org-cheat-sheet--get name)))
+            (cond ((eq backend 'latex)
+                   (format "\\href{%s}{%s}" (replace-regexp-in-string "[%#]" "\\\\\\&" url)
+                           (or description (org-latex-plain-text (concat title " cheat sheet") nil))))
+                  (description (format "<a href=\"%s\">%s</a>" url description))
+                  (t (org--badge-link (format "%s|Cheat Sheet|success|%s|%s" title url (or logo "")) nil 'html)))))
+
+(defun org-cheat-sheet--complete (&optional _)
+  "Returns a cheat-sheet: link whose name we're asked for; it's what \\[org-insert-link] offers."
+  (concat "cheat-sheet:" (completing-read "Cheat sheet: " org-cheat-sheet-links nil t)))
+(org-link-set-parameters "cheat-sheet" :complete #'org-cheat-sheet--complete)
 
 (provide 'ox-cheat-sheet)
 ;; `org-defblock' expands to unused variables and wide docstrings, whence:

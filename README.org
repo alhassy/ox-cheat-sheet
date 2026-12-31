@@ -212,6 +212,22 @@ line beneath them, thanks to [[https://alhassy.com/org-special-block-extras][org
 
 That line acts on every export, the PDF too, whose two columns would each be split in two. So, for now, it's best for a file that's only a web page.
 
+* Links to cheat sheets
+:PROPERTIES:
+:CUSTOM_ID: links-to-cheat-sheets
+:END:
+
+In any Org file, ~cheat-sheet:Java~ is a badge that leads to that cheat sheet: cheat-sheet:Java. Likewise, =[[cheat-sheet:Java][my notes]]= shows
+our own words; and a name with spaces or symbols wants the brackets, as in =[[cheat-sheet:F#]]=. In Emacs, we click it to open the sheet, and ~C-c C-l cheat-sheet: RET~ lists those there are.
+
+To add your own, or to have another in place of one of mine:
+
+#+begin_src emacs-lisp
+(add-to-list 'org-cheat-sheet-links '("Vim" "https://vim.rtorr.com" "vim"))
+#+end_src
+
+That's a name, an address, and, optionally, a logo from [[https://simpleicons.org][Simple Icons]].
+
 * My cheat sheets
 :PROPERTIES:
 :CUSTOM_ID: my-cheat-sheets

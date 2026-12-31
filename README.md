@@ -185,6 +185,19 @@ This exporter is about the PDF. For a similar, two-column look on the web page, 
 That line acts on every export, the PDF too, whose two columns would each be split in two. So, for now, it's best for a file that's only a web page.
 
 
+## Links to cheat sheets
+
+In any Org file, `cheat-sheet:Java` is a badge that leads to that cheat sheet: <a href="https://alhassy.com/java-cheat-sheet.pdf"><img src="https://img.shields.io/badge/Java-Cheat%20Sheet-success?logo=coffeescript"></a>. Likewise, `[[cheat-sheet:Java][my notes]]` shows our own words; and a name with spaces or symbols wants the brackets, as in `[[cheat-sheet:F#]]`. In Emacs, we click it to open the sheet, and `C-c C-l cheat-sheet: RET` lists those there are.
+
+To add your own, or to have another in place of one of mine:
+
+```emacs-lisp
+(add-to-list 'org-cheat-sheet-links '("Vim" "https://vim.rtorr.com" "vim"))
+```
+
+That's a name, an address, and, optionally, a logo from [Simple Icons](https://simpleicons.org).
+
+
 ## My cheat sheets
 
 They're all [on one wall](https://alhassy.com/projects#explanations-we-could-pin-to-a-wall). So far, only [Goju-Ryu Karate](https://alhassy.com/goju-ryu-cheat-sheet) uses this approach; the others use the one below.

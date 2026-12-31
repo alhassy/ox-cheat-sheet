@@ -168,5 +168,19 @@
     (dolist (it '("^ *Three *$" "^ *Four +d *$" "^ *Five +e *$")) (should (string-match-p it (text "t"))))
     (should-not (string-search "*" (text "nil")))))
 
+(ert-deftest cs-links-lead-to-their-sheets ()
+  "Checks that cheat-sheet:NAME, however NAME is spelled, is a badge in HTML, and words in LaTeX; and that we may add to them."
+  (cl-flet ((html (org) (org-export-string-as org 'html t)) (latex (org) (org-export-string-as org 'latex t)))
+    (dolist (it '("cheat-sheet:Java" "cheat-sheet:java" "[[cheat-sheet:Java]]"))
+      (should (string-match-p "<a href=\"https://alhassy.com/java-cheat-sheet.pdf\"[^>]*><img [^>]*img.shields.io/badge/Java-Cheat%20Sheet-success" (html it)))
+      (should (string-search "\\href{https://alhassy.com/java-cheat-sheet.pdf}{Java cheat sheet}" (latex it))))
+    (should (string-search "<i>words</i></a>" (html "[[cheat-sheet:goju_ryu][/words/]]")))
+    (should (string-search "{F\\# cheat sheet}" (latex "See [[cheat-sheet:F#]].")))
+    (should (string-search "CatsCheatSheet" (html "[[cheat-sheet:Category Theory]]")))
+    (let ((org-cheat-sheet-links (cons '("Vim" "https://vim.rtorr.com") org-cheat-sheet-links)))
+      (should (string-search "href=\"https://vim.rtorr.com\"" (html "cheat-sheet:vim"))))
+    (should (string-search "which has Agda, AngularJS, "
+                           (cadr (should-error (org--cheat-sheet-link "Nope" nil 'html) :type 'user-error))))))
+
 (provide 'ox-cheat-sheet-test)
 ;;; ox-cheat-sheet-test.el ends here
