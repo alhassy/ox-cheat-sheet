@@ -12,3 +12,6 @@ _minted-UnicodeSymbols/
 *.out
 *.tex
 /_minted-*
+*.elc
+_minted*/
+/README.html
