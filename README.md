@@ -118,7 +118,7 @@ Code is colourful, and with TeX Live 2025 or newer there's nothing to set up. An
       (make-list 3 "%latex -shell-escape -interaction nonstopmode -output-directory %o %f"))
 ```
 
-For black code, which never needs any of that, write `#+cheatsheet_code: verbatim`.
+See it at work in our [Java cheat sheet](https://alhassy.com/java-cheat-sheet.pdf). For black code, which never needs any of that, write `#+cheatsheet_code: verbatim`.
 
 
 ## Unicode, by LuaLaTeX
@@ -200,7 +200,13 @@ That's a name, an address, and, optionally, a logo from [Simple Icons](https://s
 
 ## My cheat sheets
 
-They're all [on one wall](https://alhassy.com/projects#explanations-we-could-pin-to-a-wall). So far, only [Goju-Ryu Karate](https://alhassy.com/goju-ryu-cheat-sheet) uses this approach; the others use the one below.
+They're all [on one wall](https://alhassy.com/projects#explanations-we-could-pin-to-a-wall). These use this approach, each being one file that's both a web page and a PDF:
+
+-   [Java](https://alhassy.com/java-cheat-sheet), in [5 pages](https://alhassy.com/java-cheat-sheet.pdf), with plenty of colourful code
+-   [Goju-Ryu Karate](https://alhassy.com/goju-ryu-cheat-sheet), in [2 pages](https://alhassy.com/goju-ryu-cheat-sheet.pdf), with graphs
+-   [Prophet Muhammad](https://alhassy.com/prophet-muhammad-cheat-sheet), [Imam Ali](https://alhassy.com/imam-ali-cheat-sheet), [Imam Hassan](https://alhassy.com/imam-hassan-cheat-sheet), and [Imam Jaafar](https://alhassy.com/imam-jaafar-cheat-sheet)
+
+The others use the approach below.
 
 Made by others:
 
