@@ -130,7 +130,15 @@
   (let* ((default-directory (file-name-as-directory (make-temp-file "cs" t)))
          (org-latex-pdf-process '("pdflatex -shell-escape -interaction nonstopmode -halt-on-error -output-directory %o %f")))
     (copy-file (expand-file-name "example/org-markup.org" (file-name-directory (locate-library "ox-cheat-sheet"))) "a.org")
-    (with-current-buffer (find-file-noselect "a.org") (org-cheat-sheet-export-to-pdf))
+    ;; Should LaTeX fail, we say why: its first error, and the lines after it.
+    (ert-info ((lambda () (with-current-buffer "*Org PDF LaTeX Output*"
+                            (goto-char (point-min))
+                            (if (re-search-forward "^!\\|[Ee]rror:" nil t)
+                                (buffer-substring (line-beginning-position) (min (point-max) (+ (point) 700)))
+                              (buffer-substring (max (point-min) (- (point-max) 700)) (point-max))))))
+      (condition-case err
+          (with-current-buffer (find-file-noselect "a.org") (org-cheat-sheet-export-to-pdf))
+        (error (ert-fail err))))
     (should-not org-special-block-extras-mode)
     (let ((text (shell-command-to-string "pdftotext a.pdf -")))
       (should (string-search "Boil water" text))
