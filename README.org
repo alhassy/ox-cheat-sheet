@@ -1,6 +1,8 @@
 #+title: Pretty cheat sheets, from Org-mode
 #+author: Musa Al-hassy
 #+options: toc:nil
+# GitHub shows README.md, which C-c C-c on the last block of this file makes; there, :details: folds.
+#+md: # Pretty cheat sheets, from Org-mode
 #+modified: 2026-12-30
 
 We write an ordinary Org file, press ~C-c C-e K O~, and get a dense, two-column PDF to print and keep.
@@ -222,7 +224,7 @@ Made by others:
 
 /If you make a neat cheat sheet with this, please let me know!/
 
-* The old approach, deprecated
+* The old approach, deprecated :details:
 :PROPERTIES:
 :CUSTOM_ID: the-old-approach-deprecated
 :END:
@@ -230,8 +232,6 @@ Made by others:
 Until 2027, this repo was called ~CheatSheet~: a sheet was a copy of [[file:CheatSheet.org][CheatSheet.org]], which had this repo as a submodule and a line
 ~#+include: CheatSheetSetup.org~. *Please use the backend above for new sheets.* Existing sheets keep working, as the old files stay as they
 are, and GitHub redirects the old address here.
-
-#+html: <details><summary>Using the old submodule approach</summary>
 
 To start a sheet, in the repo it's for:
 
@@ -250,9 +250,10 @@ Then have ~CheatSheet.org~ include ~CheatSheet/CheatSheetSetup.org~, rather than
 (ox-extras-activate '(ignore-headlines))
   #+end_src
 
-#+html: </details>
-
-#+html: <details><summary>Moving an old sheet to the new approach</summary>
+** Moving an old sheet to the new approach
+:PROPERTIES:
+:CUSTOM_ID: moving-an-old-sheet-to-the-new-approach
+:END:
 
 First, axe its ~#+include:~ of ~CheatSheetSetup.org~. Then:
 
@@ -268,4 +269,15 @@ First, axe its ~#+include:~ of ~CheatSheetSetup.org~. Then:
 
 A sheet has one or two columns; for more, use ~#+begin_parallel 3~ within it.
 
-#+html: </details>
+* COMMENT Making README.md
+:PROPERTIES:
+:CUSTOM_ID: making-readme-md
+:END:
+
+#+begin_src emacs-lisp :results silent
+(require 'ox-gfm)
+(require 'ox-cheat-sheet)
+(org-special-block-extras-mode 1)
+(let ((org-md-toplevel-hlevel 2) (org-md-link-org-files-as-md nil) (org-export-use-babel nil))
+  (org-gfm-export-to-markdown))
+#+end_src
