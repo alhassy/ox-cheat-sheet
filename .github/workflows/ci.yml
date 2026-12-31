@@ -25,6 +25,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y graphviz poppler-utils texlive-latex-extra texlive-fonts-extra texlive-luatex lmodern fonts-dejavu python3-pygments
 
+      # TeX Live 2025's latexminted, which colours our code, breaks on Python 3.14 and newer.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
       # Its Org is newer than Emacs' own, which package.el fetches from GNU ELPA.
       - name: Install org-special-block-extras
         run: |
