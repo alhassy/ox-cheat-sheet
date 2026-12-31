@@ -38,6 +38,7 @@
 ;;   between them; `#+begin_graph', `#+begin_math', `red:text', `kbd:C-x_C-s', and so on.
 ;; + `parallel3', `parallelNB', and `parallel3NB' are our old names for some `parallel' blocks, NB being “no bar”.
 ;; + `\[ x = y <<Name>> \]' is an equation named Name, which `[[Name]]' cites; that's of `org-special-block-extras' too.
+;; + `[[doc:mapcar][~mapcar~]]' has its docstring as a tooltip on a web page; on paper, it's just its words.
 ;; + A heading tagged :web: is for the web alone, and so is omitted.  Conversely, one tagged :pdf: is for the PDF alone,
 ;;   provided the file has `#+exclude_tags: noexport pdf', which tells the other exporters to omit it.
 ;;
@@ -56,7 +57,7 @@
   '(?K "Export to Cheat Sheet PDF"
        ((?K "To file" org-cheat-sheet-export-to-pdf)
         (?O "To file & open" (lambda (a s v b) (org-open-file (org-cheat-sheet-export-to-pdf a s v b))))))
-  :translate-alist '((template . org-cheat-sheet--template))
+  :translate-alist '((template . org-cheat-sheet--template) (link . org-cheat-sheet--link))
   :filters-alist '((:filter-options . (org-cheat-sheet--read-options org-cheat-sheet--omit-web)))
   :options-alist
   '((:cheatsheet           "CHEATSHEET"           nil nil space)
@@ -71,6 +72,15 @@
     (:headline-levels nil "H" 5)
     (:section-numbers nil "num" nil)
     (:with-drawers nil "d" nil)))
+
+(defun org-cheat-sheet--link (link description info)
+  "Returns the LaTeX of LINK, with DESCRIPTION, under INFO; a `doc:' one is just its words, unless there's a #+PRINT_GLOSSARY:.
+Paper has no tooltips, and without a glossary such a link leads nowhere."
+  (if (and (equal "doc" (org-element-property :type link))
+           (not (org-element-map (plist-get info :parse-tree) 'keyword
+                  (lambda (it) (equal "PRINT_GLOSSARY" (org-element-property :key it))) info 'first-match)))
+      (or description (org-latex-plain-text (org-element-property :path link) info))
+    (org-latex-link link description info)))
 
 (defun org-cheat-sheet--omit-web (info _backend)
   "Returns the export options INFO, whereby headings tagged :web: are omitted, and those tagged :pdf: never are.

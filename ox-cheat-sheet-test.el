@@ -169,6 +169,14 @@
     (dolist (it '("^ *Three *$" "^ *Four +d *$" "^ *Five +e *$")) (should (string-match-p it (text "t"))))
     (should-not (string-search "*" (text "nil")))))
 
+(ert-deftest cs-doc-links-are-words-sans-a-glossary ()
+  "Checks that a `doc:' link is its words on paper, or a link into the glossary if the sheet prints one."
+  (org-special-block-extras-mode +1)
+  (let ((tex (cs--tex "Use [[doc:mapcar][~mapcar~]], or doc:car.")))
+    (should (string-search "Use \\texttt{mapcar}, or car." tex))
+    (should-not (string-search "glossary" tex)))
+  (should (string-search "\\hyperref[o-glossary-car]{car}" (cs--tex "See doc:car." "" "#+print_glossary:"))))
+
 (ert-deftest cs-links-lead-to-their-sheets ()
   "Checks that cheat-sheet:NAME, however NAME is spelled, is a badge in HTML, and words in LaTeX; and that we may add to them."
   (cl-flet ((html (org) (org-export-string-as org 'html t)) (latex (org) (org-export-string-as org 'latex t)))
