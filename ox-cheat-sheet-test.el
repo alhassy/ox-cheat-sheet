@@ -111,7 +111,7 @@
         (let ((tex (cs--tex (concat "#+begin_" begin) "left" "" break "right" (concat "#+end_" end))))
           (should (string-search (format "{\\columnseprule}{%s pt}" bar) tex))
           (should (string-search (format "\\begin{multicols}{%s}" cols) tex))
-          (should (string-match-p "left[ \n]*\\\\columnbreak[ \n]*right" tex)))))))
+          (should (string-match-p "left[ \n]*\\(?:\\\\par\\)?\\\\columnbreak[ \n]*right" tex)))))))
 
 (ert-deftest cs-code-is-coloured ()
   "Checks that Minted typesets code, unless asked not to, and isn't even loaded by a sheet without code."
