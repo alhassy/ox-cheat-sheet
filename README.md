@@ -76,7 +76,7 @@ Moreover, [org-special-block-extras](https://alhassy.com/org-special-block-extra
 By [[Pythagoras]], $c = 5$ when $a = 3$ and $b = 4$.
 ```
 
-Likewise, `red:text` is a link that colours, `#+begin_graph` draws a list as a picture, and `#+begin_parallel 3 :bar t` sets text in three columns, with `#+columnbreak:` between them. See [every block and link](https://alhassy.com/org-special-block-extras-blocks-and-links).
+Likewise, `red:text` is a link that colours, `#+begin_graph` draws a list as a picture, and `#+begin_parallel 3 :bar t` sets text in three columns, with `#+columnbreak:` between them. See [every block and link](https://alhassy.com/org-special-block-extras-user-guide).
 
 
 ## Options

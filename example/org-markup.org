@@ -3,40 +3,40 @@
 #+cheatsheet_url: https://github.com/alhassy/CheatSheet
 #+cheatsheet_footer: /The left is Org; the right adds [[https://github.com/alhassy/org-special-block-extras][org-special-block-extras]], wherein markup works everywhere./
 
-# A `:demo live' block shows its source, then what it exports to; here, we set the two side by side.
+# A `:showcase live' block shows its source, then what it exports to; here, we set the two side by side.
 #+latex_header: \AtBeginDocument{\renewenvironment{tcolorbox}[1][]{\noindent\begin{minipage}[c]{0.49\linewidth}\raggedright}{\end{minipage}\hfill}}
 
 In each section, we write the left in Org, press kbd:C-c_C-e_K_O, and get the right.
 
 * Emphasis
-#+begin_org :ignore t :demo live
+#+begin_org :ignore t :showcase live
 We *stress*, /muse/, _insist_,
 and +regret+; we quote =code=
 and typeset $a^2 + b^2$.
 #+end_org
 
 * Lists
-#+begin_org :ignore t :demo live
+#+begin_org :ignore t :showcase live
 1. Boil water
    - [X] Find the /kettle/
    - [ ] Find patience
 #+end_org
 
 * Tables
-#+begin_org :ignore t :demo live
+#+begin_org :ignore t :showcase live
 | Tea   | Cups |
 |-------+------|
 | Green |    2 |
 #+end_org
 
 * Links
-#+begin_org :ignore t :demo live
+#+begin_org :ignore t :showcase live
 Try [[https://gnu.org][/GNU/]], or
 https://orgmode.org too.
 #+end_org
 
 * Quotes
-#+begin_org :ignore t :demo live
+#+begin_org :ignore t :showcase live
 #+begin_quote
 “The best way to explain it is
 to /do/ it.” ---The Dodo, /Alice/
@@ -70,14 +70,14 @@ Its text goes beside it, to save space.
 #+latex: \newpage
 
 * Colours and keys
-#+begin_org :ignore t :demo live
+#+begin_org :ignore t :showcase live
 Tea is teal:good, yet
 [[red:][*no* tea]] is not.
 kbd:C-x_C-s saves some.
 #+end_org
 
 * Maths, with markup
-#+begin_org :ignore t :demo live
+#+begin_org :ignore t :showcase live
 #+begin_math
   (x + y)^2 - (x - y)^2
 ={ *Expand*, then /cancel/ }
@@ -88,14 +88,14 @@ kbd:C-x_C-s saves some.
 #+end_org
 
 * Equations, with names
-#+begin_org :ignore t :demo live
+#+begin_org :ignore t :showcase live
 \[ a^2 + b^2 = c^2 <<Pythagoras>> \]
 By [[Pythagoras]], $c = 5$ when
 $a = 3$ and $b = 4$.
 #+end_org
 
 * Lists, as pictures
-#+begin_org :ignore t :demo live
+#+begin_org :ignore t :showcase live
 #+begin_graph :direction right
 + Boil *water*
   + then :: Steep =tea=
@@ -103,7 +103,7 @@ $a = 3$ and $b = 4$.
 #+end_org
 
 * Side by side
-#+begin_org :ignore t :demo live
+#+begin_org :ignore t :showcase live
 #+begin_parallel 2 :bar t
 Tea to the /left/ …
 
