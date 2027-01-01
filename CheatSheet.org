@@ -143,7 +143,7 @@ Which can then be regenerated on-demand with ~f11~.
 Reference sheets created from this project include:
 # latex: \vspace{1em}
 
-+ [[https://github.com/alhassy/ElispCheatSheet][ElispCheatSheet]] :: Quick reference to the core language of Emacs
++ [[https://github.com/alhassy/elisp-cheat-sheet][elisp-cheat-sheet]] :: Quick reference to the core language of Emacs
      ---Editor MACroS.
      # (•̀ᴗ•́)و
 
